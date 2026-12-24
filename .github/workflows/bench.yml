@@ -1,0 +1,28 @@
+name: bench
+on:
+  push:
+    branches: [ bench ]
+permissions:
+  contents: read
+jobs:
+  bench:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.12", "3.14"]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - run: |
+          git worktree add ../base 09c7453
+          for v in base new; do python -m venv $v; $v/bin/pip install -q setuptools setuptools-scm wheel; done
+          base/bin/pip install -q ../base
+          new/bin/pip install -q .
+          mv bn /tmp/bn
+          for v in base new; do $v/bin/python -c "import msgspec; print('$v', msgspec.__file__, hasattr(msgspec, 'computed_field'))"; done
+          python /tmp/bn/abn.py 30 /tmp/bn/bench.py $PWD/base $PWD/new
