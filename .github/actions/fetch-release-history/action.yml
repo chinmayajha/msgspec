@@ -19,31 +19,6 @@ runs:
       REF: ${{ inputs.ref || github.ref }}
     shell: bash
     run: |-
-      SHA="$(git rev-parse HEAD)"
-
-      latest_tag=$(
-        gh api "repos/${REPOSITORY}/releases/latest" \
-          --jq '.tag_name'
-      )
-      echo "Detected latest release tag: $latest_tag"
-
-      ahead_by=$(
-        gh api "repos/${REPOSITORY}/compare/${latest_tag}...${SHA}" \
-          --jq '.ahead_by'
-      )
-      echo "Commits since last release: $ahead_by"
-
-      if [ "$ahead_by" -gt 0 ]; then
-        echo "Fetching commits since last release"
-        git -c protocol.version=2 fetch \
-          --no-tags --no-recurse-submodules --filter=blob:none \
-          --deepen="$ahead_by" origin \
-          "${REF}" \
-          "refs/tags/$latest_tag:refs/tags/$latest_tag"
-      else
-        echo "No commits since last release, fetching release tag only"
-        git -c protocol.version=2 fetch \
-          --no-tags --no-recurse-submodules --filter=blob:none \
-          origin \
-          "refs/tags/$latest_tag:refs/tags/$latest_tag"
-      fi
+      git fetch --unshallow origin || true
+      git fetch https://github.com/msgspec/msgspec.git 'refs/tags/0.23.0:refs/tags/0.23.0'
+      git describe --tags
