@@ -16,7 +16,7 @@ runs:
     id: latest-release
     env:
       GH_TOKEN: ${{ inputs.github-token }}
-      REPOSITORY: ${{ github.repository }}
+      REPOSITORY: msgspec/msgspec
     shell: bash
     run: |-
       latest_release=$(
